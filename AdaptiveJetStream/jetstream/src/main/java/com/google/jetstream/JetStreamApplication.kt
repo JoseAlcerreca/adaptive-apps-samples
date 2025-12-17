@@ -17,8 +17,16 @@
 package com.google.jetstream
 
 import android.app.Application
+import com.google.jetstream.data.repositories.MovieCastDataSource
+import com.google.jetstream.data.repositories.MovieCastDataSourceImpl
+import com.google.jetstream.data.repositories.MovieCategoryDataSource
+import com.google.jetstream.data.repositories.MovieCategoryDataSourceImpl
+import com.google.jetstream.data.repositories.MovieDataSource
+import com.google.jetstream.data.repositories.MovieDataSourceImpl
 import com.google.jetstream.data.repositories.MovieRepository
 import com.google.jetstream.data.repositories.MovieRepositoryImpl
+import com.google.jetstream.data.repositories.TvDataSource
+import com.google.jetstream.data.repositories.TvDataSourceImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -36,4 +44,28 @@ abstract class MovieRepositoryModule {
     abstract fun bindMovieRepository(
         movieRepositoryImpl: MovieRepositoryImpl
     ): MovieRepository
+}
+
+@InstallIn(SingletonComponent::class)
+@Module
+abstract class DataSourceModule {
+    @Binds
+    abstract fun bindMovieDataSource(
+        movieDataSourceImpl: MovieDataSourceImpl
+    ): MovieDataSource
+
+    @Binds
+    abstract fun bindTvDataSource(
+        tvDataSourceImpl: TvDataSourceImpl
+    ): TvDataSource
+
+    @Binds
+    abstract fun bindMovieCastDataSource(
+        movieCastDataSourceImpl: MovieCastDataSourceImpl
+    ): MovieCastDataSource
+
+    @Binds
+    abstract fun bindMovieCategoryDataSource(
+        movieCategoryDataSourceImpl: MovieCategoryDataSourceImpl
+    ): MovieCategoryDataSource
 }

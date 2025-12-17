@@ -143,4 +143,9 @@ dependencies {
 
     // For baseline profile generation
     baselineProfile(project(":benchmark"))
+
+    // Unit testing
+    testImplementation(libs.androidx.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
 }

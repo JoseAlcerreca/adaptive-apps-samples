@@ -16,24 +16,30 @@
 
 package com.google.jetstream.data.repositories
 
+import com.google.jetstream.data.entities.MovieList
 import com.google.jetstream.data.entities.ThumbnailType
 import com.google.jetstream.data.entities.toMovie
 import com.google.jetstream.data.util.AssetsReader
 import com.google.jetstream.data.util.StringConstants
 import javax.inject.Inject
 
-class TvDataSource @Inject constructor(
+interface TvDataSource {
+    suspend fun getTvShowList(): MovieList
+    suspend fun getBingeWatchDramaList(): MovieList
+}
+
+class TvDataSourceImpl @Inject constructor(
     assetsReader: AssetsReader
-) {
+) : TvDataSource {
     private val mostPopularTvShowsReader = CachedDataReader {
         readMovieData(assetsReader, StringConstants.Assets.MostPopularTVShows)
     }
 
-    suspend fun getTvShowList() = mostPopularTvShowsReader.read().subList(0, 5).map {
+    override suspend fun getTvShowList() = mostPopularTvShowsReader.read().subList(0, 5).map {
         it.toMovie(ThumbnailType.Long)
     }
 
-    suspend fun getBingeWatchDramaList() = mostPopularTvShowsReader.read().subList(6, 15).map {
+    override suspend fun getBingeWatchDramaList() = mostPopularTvShowsReader.read().subList(6, 15).map {
         it.toMovie()
     }
 }

@@ -16,14 +16,19 @@
 
 package com.google.jetstream.data.repositories
 
+import com.google.jetstream.data.entities.MovieCast
 import com.google.jetstream.data.entities.toMovieCast
 import com.google.jetstream.data.util.AssetsReader
 import com.google.jetstream.data.util.StringConstants
 import javax.inject.Inject
 
-class MovieCastDataSource @Inject constructor(
+interface MovieCastDataSource {
+    suspend fun getMovieCastList(): List<MovieCast>
+}
+
+class MovieCastDataSourceImpl @Inject constructor(
     assetsReader: AssetsReader
-) {
+) : MovieCastDataSource {
 
     private val movieCastDataReader = CachedDataReader {
         readMovieCastData(assetsReader, StringConstants.Assets.MovieCast).map {
@@ -31,5 +36,5 @@ class MovieCastDataSource @Inject constructor(
         }
     }
 
-    suspend fun getMovieCastList() = movieCastDataReader.read()
+    override suspend fun getMovieCastList() = movieCastDataReader.read()
 }

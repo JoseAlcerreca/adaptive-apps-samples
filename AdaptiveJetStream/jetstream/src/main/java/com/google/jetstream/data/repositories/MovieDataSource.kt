@@ -16,15 +16,26 @@
 
 package com.google.jetstream.data.repositories
 
+import com.google.jetstream.data.entities.MovieList
 import com.google.jetstream.data.entities.ThumbnailType
 import com.google.jetstream.data.entities.toMovie
 import com.google.jetstream.data.util.AssetsReader
 import com.google.jetstream.data.util.StringConstants
 import javax.inject.Inject
 
-class MovieDataSource @Inject constructor(
+interface MovieDataSource {
+    suspend fun getMovieList(thumbnailType: ThumbnailType = ThumbnailType.Standard): MovieList
+    suspend fun getFeaturedMovieList(): MovieList
+    suspend fun getTrendingMovieList(): MovieList
+    suspend fun getTop10MovieList(): MovieList
+    suspend fun getNowPlayingMovieList(): MovieList
+    suspend fun getPopularFilmThisWeek(): MovieList
+    suspend fun getFavoriteMovieList(): MovieList
+}
+
+class MovieDataSourceImpl @Inject constructor(
     assetsReader: AssetsReader
-) {
+) : MovieDataSource {
 
     private val top250MovieDataReader = CachedDataReader {
         readMovieData(assetsReader, StringConstants.Assets.Top250Movies)
@@ -54,29 +65,29 @@ class MovieDataSource @Inject constructor(
         }
     }
 
-    suspend fun getMovieList(thumbnailType: ThumbnailType = ThumbnailType.Standard) =
+    override suspend fun getMovieList(thumbnailType: ThumbnailType) =
         when (thumbnailType) {
             ThumbnailType.Standard -> movieDataReader.read()
             ThumbnailType.Long -> movieWithLongThumbnailDataReader.read()
         }
 
-    suspend fun getFeaturedMovieList() =
+    override suspend fun getFeaturedMovieList() =
         movieWithLongThumbnailDataReader.read().filterIndexed { index, _ ->
             listOf(1, 3, 5, 7, 9).contains(index)
         }
 
-    suspend fun getTrendingMovieList() =
+    override suspend fun getTrendingMovieList() =
         mostPopularMovieDataReader.read().subList(0, 10)
 
-    suspend fun getTop10MovieList() =
+    override suspend fun getTop10MovieList() =
         movieWithLongThumbnailDataReader.read().subList(20, 30)
 
-    suspend fun getNowPlayingMovieList() =
+    override suspend fun getNowPlayingMovieList() =
         nowPlayingMovieDataReader.read()
 
-    suspend fun getPopularFilmThisWeek() =
+    override suspend fun getPopularFilmThisWeek() =
         mostPopularMovieDataReader.read().subList(11, 20)
 
-    suspend fun getFavoriteMovieList() =
+    override suspend fun getFavoriteMovieList() =
         movieDataReader.read().subList(0, 28)
 }
